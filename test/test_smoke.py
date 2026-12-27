@@ -1,5 +1,6 @@
 """Smoke tests"""
 
+from bs4 import BeautifulSoup
 from icalendar import Calendar
 
 
@@ -14,6 +15,16 @@ def test_programme(session):
     assert len(acts["mix"]["shows"]) == 1
     assert acts["mix"]["shows"][0]["stage"] == "AMIGO"
     assert "baz" not in acts  # different stage
+
+
+def test_last_programme_fetch(session):
+    page = BeautifulSoup(session.get("/").text, "html.parser")
+    assert "Last programme fetch: 2023-5-6 22:30" in " ".join(page.get_text().split())
+
+
+def test_last_programme_fetch_virgin(session_virgin):
+    page = BeautifulSoup(session_virgin.get("/").text, "html.parser")
+    assert "Last programme fetch: never" in " ".join(page.get_text().split())
 
 
 def test_itinerary(session):

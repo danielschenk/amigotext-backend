@@ -201,6 +201,8 @@ def create_app(
                     programme_acts[key] = {}
                 act = programme_acts[key]
                 act["description_html"] = description
+            if website_acts is not None:
+                programme["fetch_time"] = datetime.datetime.now().isoformat()
             programme_storage.save()
 
     if app.config["UPDATE_PROGRAMME"]:
@@ -239,10 +241,13 @@ def create_app(
                 if key not in acts_by_day[day]:
                     acts_by_day[day][key] = act.copy()
 
-        fetch_time = programme.get("fetch_time", None)
-        if fetch_time is not None:
-            fetch_time = datetime.datetime.fromisoformat(programme["fetch_time"])
-        else:
+        # The legacy programme only contains acts, not cache metadata.
+        with programme_storage.lock() as cache:
+            timestamp = cache.get("fetch_time")
+        try:
+            fetch_time = datetime.datetime.fromisoformat(timestamp) if timestamp else None
+        except (TypeError, ValueError):
+            logger.warning("Invalid programme fetch time in cache")
             fetch_time = None
 
         dev_mode_display = "block" if "devMode" in request.args else "none"
