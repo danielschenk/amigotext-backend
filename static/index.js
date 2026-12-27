@@ -278,15 +278,19 @@ function hideToast(name) {
     }
 }
 
-function onLoad() {
-    addEventListener("hashchange", event => {
-        let pos = event.newURL.search("#");
-        if (pos > 0) {
-            showPane(event.newURL.substring(pos + 1));
-        }
-    });
+function showPaneFromHash() {
+    const pane = window.location.hash.slice(1);
+    if (pane && document.getElementById("pane-" + pane)) {
+        showPane(pane);
+    } else {
+        showCurrentDay();
+    }
+}
 
-    showCurrentDay();
+function onLoad() {
+    addEventListener("hashchange", showPaneFromHash);
+    // Opening a link or reloading the page doesn't fire hashchange.
+    showPaneFromHash();
     handleMinute();
     handleSecond();
     handleMirrorAnimation();
